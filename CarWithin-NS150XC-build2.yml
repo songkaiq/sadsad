@@ -1,0 +1,105 @@
+name: 编译 CarWithin NS150XC IPA（修复版）
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM_TAG: v1.0.10
+  MFI_SOURCE_IPA: https://github.com/xmz28/CarWithin/releases/download/v1.0.10/CarWithin-1.0.10-unsigned.ipa
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: 记录工具链
+        run: |
+          xcodebuild -version
+          sw_vers
+
+      - name: 拉取官方 v1.0.10 源码
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$UPSTREAM_TAG" https://github.com/xmz28/CarWithin.git upstream
+          cd upstream
+          git log -1 --oneline
+
+      - name: 写入并应用 NS150XC 补丁
+        run: |
+          set -euo pipefail
+          printf '%s' 'ZGlmZiAtLWdpdCBhL0FwcC9DZm1vdG9PdXRwdXQuc3dpZnQgYi9BcHAvQ2Ztb3RvT3V0cHV0LnN3aWZ0CmluZGV4IGI2YzZkMDguLjI2MzMwMTIgMTAwNjQ0Ci0tLSBhL0FwcC9DZm1vdG9PdXRwdXQuc3dpZnQKKysrIGIvQXBwL0NmbW90b091dHB1dC5zd2lmdApAQCAtMjQsNiArMjQsOSBAQCBzdHJ1Y3QgQ2Ztb3RvUHJvZmlsZTogRXF1YXRhYmxlIHsKICAgICB2YXIgcmVxdWlyZXNGcmVzaFZpZGVvQWZ0ZXJDb2RlY0ZhaWx1cmUgPSBmYWxzZQogICAgIC8vLyDopobnm5bmjqLmtYsv6Lqr5Lu95Zue5YyF6YeM55qEIHBhY2thZ2VOYW1l77yI6YOo5YiG5Lq/6L+e6L2m5py65Y+q6K6k54m55a6a5YyF5ZCN77yJ44CCCiAgICAgdmFyIHBhY2thZ2VPdmVycmlkZTogU3RyaW5nPyA9IG5pbAorICAgIC8vLyDnlLvpnaLmjInlrr3luqbpk7rmu6HovpPlh7rluKfvvJrlt6blj7PkuI3nlZnpu5HovrnvvIzkuIrkuIvmjInmr5Tkvovoo4HliIfjgIIKKyAgICAvLy8g5LuF55So5LqOIE5TMTUwTEEg6L+Z5qC3Iua6kOeUu+mdouavlOS+i+S4juS7quihqOavlOS+i+S4jeS4gOiHtOOAgeW3puWPs+eVmem7kei+uSLnmoTpooTorr7jgIIKKyAgICB2YXIgZmlsbFdpZHRoID0gZmFsc2UKIAogICAgIHN0YXRpYyBsZXQgZml2ZUluY2ggPSBDZm1vdG9Qcm9maWxlKHdpZHRoOiA4MDAsIGhlaWdodDogMzg2LCBmcHM6IDI1LCBiaXRyYXRlOiAyXzUwMF8wMDAsIGxhYmVsOiAi5pil6aOOIDUg5a+4IikKICAgICBzdGF0aWMgbGV0IHNpeEluY2ggPSBDZm1vdG9Qcm9maWxlKHdpZHRoOiAxMDI0LCBoZWlnaHQ6IDUxNSwgZnBzOiAzMCwgYml0cmF0ZTogNF81MDBfMDAwLCBsYWJlbDogIuaYpemjjiA2LjIg5a+4IikKQEAgLTUwNiw4ICs1MDksMTQgQEAgZmluYWwgY2xhc3MgQ2Ztb3RvT3V0cHV0IHsKICAgICAgICAgICAgICAgICBidWZmZXIgPSBjcmVhdGVkCiAgICAgICAgICAgICB9CiAgICAgICAgICAgICBsZXQgc291cmNlID0gQ0lJbWFnZShjdlBpeGVsQnVmZmVyOiBpbWFnZSkKLSAgICAgICAgICAgIGxldCBzY2FsZSA9IG1pbihDR0Zsb2F0KHdpZHRoKSAvIHNvdXJjZS5leHRlbnQud2lkdGgsIENHRmxvYXQoaGVpZ2h0KSAvIHNvdXJjZS5leHRlbnQuaGVpZ2h0KQorICAgICAgICAgICAgLy8g6buY6K6k562J5q+U57yp5pS+77yIYXNwZWN0IGZpdO+8jOWPr+iDveeVmem7kei+ue+8ie+8m2ZpbGxXaWR0aCDlvIDlkK/ml7bmjInlrr3luqbpk7rmu6HvvIzkuIrkuIvoo4HliIfjgIIKKyAgICAgICAgICAgIC8vIOS7heW9k+a6kOeUu+mdouavlOi+k+WHuuW4pyLmm7Tpq5gi77yI5oyJ5a695bqm57yp5pS+5ZCO6auY5bqm5Lya6LaF5Ye677yJ5pe25omN55So6ZO65ruh77yM6YG/5YWN5LiK5LiL5Y+N6ICM55WZ6buR6L6544CCCisgICAgICAgICAgICBsZXQgZml0U2NhbGUgPSBtaW4oQ0dGbG9hdCh3aWR0aCkgLyBzb3VyY2UuZXh0ZW50LndpZHRoLCBDR0Zsb2F0KGhlaWdodCkgLyBzb3VyY2UuZXh0ZW50LmhlaWdodCkKKyAgICAgICAgICAgIGxldCB3aWR0aFNjYWxlID0gQ0dGbG9hdCh3aWR0aCkgLyBzb3VyY2UuZXh0ZW50LndpZHRoCisgICAgICAgICAgICBsZXQgdXNlRmlsbCA9IHByb2ZpbGUuZmlsbFdpZHRoICYmIHNvdXJjZS5leHRlbnQuaGVpZ2h0ICogd2lkdGhTY2FsZSA+PSBDR0Zsb2F0KGhlaWdodCkKKyAgICAgICAgICAgIGxldCBzY2FsZSA9IHVzZUZpbGwgPyB3aWR0aFNjYWxlIDogZml0U2NhbGUKICAgICAgICAgICAgIGxldCBzY2FsZWQgPSBzb3VyY2UudHJhbnNmb3JtZWQoYnk6IENHQWZmaW5lVHJhbnNmb3JtKHNjYWxlWDogc2NhbGUsIHk6IHNjYWxlKSkKKyAgICAgICAgICAgIC8vIOmrmOW6puWPr+iDvei2heWHuui+k+WHuuW4p++8jHRyYW5zbGF0ZVkg5Li66LSf5YC877yMIGNyb3BwaW5nIOS8muijgeaOieS4iuS4i+a6ouWHuumDqOWIhuOAggogICAgICAgICAgICAgbGV0IHBvc2l0aW9uZWQgPSBzY2FsZWQudHJhbnNmb3JtZWQoYnk6IENHQWZmaW5lVHJhbnNmb3JtKAogICAgICAgICAgICAgICAgIHRyYW5zbGF0aW9uWDogKENHRmxvYXQod2lkdGgpIC0gc2NhbGVkLmV4dGVudC53aWR0aCkgLyAyLAogICAgICAgICAgICAgICAgIHk6IChDR0Zsb2F0KGhlaWdodCkgLSBzY2FsZWQuZXh0ZW50LmhlaWdodCkgLyAyKSkKZGlmZiAtLWdpdCBhL0FwcC9Nb3RvcmN5Y2xlUHJvZmlsZS5zd2lmdCBiL0FwcC9Nb3RvcmN5Y2xlUHJvZmlsZS5zd2lmdAppbmRleCA2NjI5Yjk3Li4xZTFhN2YzIDEwMDY0NAotLS0gYS9BcHAvTW90b3JjeWNsZVByb2ZpbGUuc3dpZnQKKysrIGIvQXBwL01vdG9yY3ljbGVQcm9maWxlLnN3aWZ0CkBAIC0zMCw3ICszMCw3IEBAIGVudW0gTW90b3JjeWNsZVByb2ZpbGU6IFN0cmluZywgQ2FzZUl0ZXJhYmxlIHsKICAgICAgICAgICAgIC56b250ZXMzNjhHOiAi5Y2H5LuVIDM2OEciLCAuem9udGVzNzAzUlI6ICLljYfku5UgNzAzUlIiLCAucWpTUlQ1NTA6ICLpkrHmsZ8gU1JUNTUwIiwKICAgICAgICAgICAgIC5rb3ZlNjI1WDogIuWHr+i2iiA2MjVYIiwgLm1vcmluaVhDYXBlMTIwMDogIuaRqeaJmOiOq+mHjOWwvCBYLUNhcGUgMTIwMCIsCiAgICAgICAgICAgICAua292ZTQ1MFJhbGx5OiAi5Yev6LaKIDQ1MCBSYWxseSIsIC5rb3ZlODAwWDogIuWHr+i2iiA4MDBYIiwgLnNob3VxdTogIummlumpsTQuM+WvuCIsIC5zaG91cXU1OiAi6aaW6amxNeWvuCBILjI2NCIsIC5zaG91cXU1SlBFRzogIummlumpsTXlr7ggSlBFRyIsIC5zaG91cXU2MjogIummlumpsTYuMuWvuCIsIC5rb3ZlSW5zdHJ1bWVudDogIuWHr+i2iuS7quihqCIsCi0gICAgICAgICAgICAubnMxNTBsYTogIuaWsOWkp+a0suacrOeUsCBOUzE1MExBIiwKKyAgICAgICAgICAgIC5uczE1MGxhOiAi5paw5aSn5rSy5pys55SwIE5TMTUwWEMiLAogICAgICAgICAgICAgLnN1bmRpcm9OUzEyNUxBOiAi5pys55SwIE5TMTI1TEEgNSDlr7giLAogICAgICAgICAgICAgLm5zMTUwZ3gyNTogIk5TMTUwR1jvvIgyNSDmrL7vvIkiLAogICAgICAgICAgICAgLnd1eWFuZ05XRzE1MDogIuS6lOe+iuacrOeUsCBOV0cxNTAiLApAQCAtNjEsNyArNjEsNyBAQCBlbnVtIE1vdG9yY3ljbGVQcm9maWxlOiBTdHJpbmcsIENhc2VJdGVyYWJsZSB7CiAgICAgICAgIGlmIHNlbGYgPT0gLnNob3VxdTVKUEVHIHsgcmV0dXJuIDgwMCB9CiAgICAgICAgIGlmIGxldCBzaG91cXVWaWRlb1NpemUgeyByZXR1cm4gc2hvdXF1VmlkZW9TaXplLndpZHRoIH0KICAgICAgICAgc3dpdGNoIHNlbGYgeyBjYXNlIC5rb3ZlODAwWEVhc3lDb25uOiByZXR1cm4gNDQ4OyBjYXNlIC5rb3ZlODAwWFRyYXZlbDI0OiByZXR1cm4gNjAwOyBjYXNlIC52b2dlU1IxNTBDOiByZXR1cm4gNDgwOyBjYXNlIC5rb3ZlNDUwUlIsIC5rb3ZlNDUwUlJNYW5Jc2xhbmQyOiByZXR1cm4gNjQwOyBjYXNlIC5zdW5kaXJvTlMxMjVMQSwgLnFqU2Fpc2FpNjAwUlMsIC5jZm1vdG81MDBTUiwgLmtvdmU0NTBSUkhpZ2hQZXJmOiByZXR1cm4gODAwOyBjYXNlIC56b25nc2hlblJUMTUwRTogcmV0dXJuIDQ4MDsgY2FzZSAuc2hvdXF1OiByZXR1cm4gOTYwOyBjYXNlIC5rb3ZlNjI1WCwgLmtvdmVJbnN0cnVtZW50OiByZXR1cm4gNjQwOyBjYXNlIC5tb3JpbmlYQ2FwZTEyMDA6IHJldHVybiAxMDI0Ci0gICAgICAgIGNhc2UgLmtvdmU0NTBSYWxseTogcmV0dXJuIDEyODA7IGNhc2UgLmtvdmU4MDBYOiByZXR1cm4gNjAwOyBjYXNlIC5uczE1MGxhOiByZXR1cm4gODk2OyBjYXNlIC5uczE1MGd4MjU6IHJldHVybiAxNjAwOyBkZWZhdWx0OiByZXR1cm4gMTI4MCB9CisgICAgICAgIGNhc2UgLmtvdmU0NTBSYWxseTogcmV0dXJuIDEyODA7IGNhc2UgLmtvdmU4MDBYOiByZXR1cm4gNjAwOyBjYXNlIC5uczE1MGxhOiByZXR1cm4gOTA2OyBjYXNlIC5uczE1MGd4MjU6IHJldHVybiAxNjAwOyBkZWZhdWx0OiByZXR1cm4gMTI4MCB9CiAgICAgfQogICAgIHZhciBoZWlnaHQ6IEludCB7CiAgICAgICAgIGlmIHNlbGYgPT0gLnd1eWFuZ05XRzE1MCB7IHJldHVybiA2MDAgfQpAQCAtMTI5LDcgKzEyOSw3IEBAIGVudW0gTW90b3JjeWNsZVByb2ZpbGU6IFN0cmluZywgQ2FzZUl0ZXJhYmxlIHsKICAgICAgICAgICAgIHRleHQgKz0gIlxuIiArIENXTCgi5Zyo57O757uf6K6+572u5Yqg5YWlIERJUkVDVC1XSk1UXyDlvIDlpLTnmoTku6rooaggV2ktRmnvvIzlubbmoLjlr7kgV2ktRmkg6aKE6K6+44CCSVAg55WZ56m65bCd6K+V5pys5py6572R5q61IC4x77yM5aSx6LSl5pe25aGr5YaZ5Luq6KGo5a6e6ZmF5Zyw5Z2A44CC6aaW5qyh5YWI5YmN5Y+w5rWL6K+V77ybNDgww5cyMDgg5piv5oqV5bGP5Yy65Z+f77yM5Luq6KGo6Iux5a+45pWw5bCa5b6F56Gu6K6k44CCIikKICAgICAgICAgfQogICAgICAgICBpZiBzZWxmID09IC5uczE1MGxhIHsKLSAgICAgICAgICAgIHRleHQgKz0gIlxuIiArIENXTCgi5Zyo57O757uf6K6+572u5Yqg5YWlIERJUkVDVC1nby1TREgtIOW8gOWktOeahOS7quihqCBXaS1GaeOAguS7quihqCBJUCDnlZnnqbrml7bkvb/nlKjmnKzmnLrnvZHmrrUgLjHjgILmipXlsY/nqpflj6PkuLogNDQ4w5czODTvvIzkvb/nlKggaVBob25lIOaTjeS9nCBDYXJQbGF544CCIikKKyAgICAgICAgICAgIHRleHQgKz0gIlxuIiArIENXTCgi5Zyo57O757uf6K6+572u5Yqg5YWlIERJUkVDVC1nby1TREgtIOW8gOWktOeahOS7quihqCBXaS1GaeOAguS7quihqCBJUCDnlZnnqbrml7bkvb/nlKjmnKzmnLrnvZHmrrUgLjHjgILmipXlsY/nqpflj6PkuLogOTA2w5c3NjjvvIzkvb/nlKggaVBob25lIOaTjeS9nCBDYXJQbGF544CCIikKICAgICAgICAgfQogICAgICAgICBpZiBzZWxmID09IC5zdW5kaXJvTlMxMjVMQSB7CiAgICAgICAgICAgICB0ZXh0ICs9ICJcbiIgKyBDV0woIumAgueUqCAyMDI1LzIwMjYg5qy+IE5TMTI1TEEgQUJTIOeJiCA1IOWvuCBURlTvvJtDQlMg54mI5piv5pmu6YCa5ray5pm25Luq6KGo77yM5rKh5pyJ6KeG6aKR6YCa6YGT77yM5LiN6YCC55So44CC5YWI5Zyo57O757uf44CM6K6+572uIOKGkiBXTEFO44CN5Yqg5YWl5Luq6KGo54Ot54K5IERJUkVDVC1MQS14eHh4eHjvvIjpu5jorqTlr4bnoIEgMTIzNDU2NzjvvInvvIzlnKjku6rooajkuIrmiZPlvIDmipXlsY/pobXpnaLvvIzlho3lnKjov5nph4zlkK/liqggQ2FyUGxheeOAguS7quihqOWcsOWdgCAxOTIuMTY4LjEzLjHvvIznlLvpnaLmjIkgODAww5c0ODBAMzAg5Y2P5ZWG44CC6Iul6L+e5LiK5bCx5pat77yM5YWI5by65Yi26YCA5Ye65a6Y5pa544CM5paw5aSn5rSy5pys55Sw44CNQXBw77ya5a6D5bi46am75Y2g55SoIDEwOTIw4oCTMTA5MjIg56uv5Y+j44CCaU9TIOayoeaciSBXaS1GaSBEaXJlY3TvvIzlj6rog73liqDlhaXovabmnLrng63ngrnvvIzkuI3og73pnZnpu5ggUDJQ44CCIikKQEAgLTE4Nyw3ICsxODcsMTAgQEAgZW51bSBNb3RvcmN5Y2xlUHJvZmlsZTogU3RyaW5nLCBDYXNlSXRlcmFibGUgewogICAgICAgICBjYXNlIC5uczE1MGd4MjU6IHZhcmlhbnQgPSAubnMxNTBneDI1OyBiaXRyYXRlID0gNF8wMDBfMDAwCiAgICAgICAgIGRlZmF1bHQ6IHZhcmlhbnQgPSAuc3RhbmRhcmQ7IGJpdHJhdGUgPSAzXzUwMF8wMDAKICAgICAgICAgfQotICAgICAgICByZXR1cm4gLmluaXQod2lkdGg6IHdpZHRoLCBoZWlnaHQ6IGhlaWdodCwgZnBzOiAzMCwgYml0cmF0ZTogYml0cmF0ZSwKLSAgICAgICAgICAgICAgICAgICAgIGxhYmVsOiB0aXRsZSwgZGlzY292ZXJzRWFzeUNvbm46IHRydWUsIHB4Y1ZhcmlhbnQ6IHZhcmlhbnQpCisgICAgICAgIHZhciBwcm9maWxlID0gQ2Ztb3RvUHJvZmlsZSh3aWR0aDogd2lkdGgsIGhlaWdodDogaGVpZ2h0LCBmcHM6IDMwLCBiaXRyYXRlOiBiaXRyYXRlLAorICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgbGFiZWw6IHRpdGxlLCBkaXNjb3ZlcnNFYXN5Q29ubjogdHJ1ZSwgcHhjVmFyaWFudDogdmFyaWFudCkKKyAgICAgICAgLy8gTlMxNTBYQyDmjInlrr3luqbpk7rmu6HjgIHkuIrkuIvoo4HliIfvvIzpgb/lhY3lt6blj7PnlZnpu5HovrnjgIIKKyAgICAgICAgaWYgc2VsZiA9PSAubnMxNTBsYSB7IHByb2ZpbGUuZmlsbFdpZHRoID0gdHJ1ZSB9CisgICAgICAgIHJldHVybiBwcm9maWxlCiAgICAgfQogfQpkaWZmIC0tZ2l0IGEvQXBwL05hdGl2ZVJlY2VpdmVyLnN3aWZ0IGIvQXBwL05hdGl2ZVJlY2VpdmVyLnN3aWZ0CmluZGV4IDE0ZTg5YzAuLmJjYjFlNDggMTAwNjQ0Ci0tLSBhL0FwcC9OYXRpdmVSZWNlaXZlci5zd2lmdAorKysgYi9BcHAvTmF0aXZlUmVjZWl2ZXIuc3dpZnQKQEAgLTI2Myw3ICsyNjMsNyBAQCBmaW5hbCBjbGFzcyBOYXRpdmVSZWNlaXZlciB7CiAgICAgICAgICAgICAgICAgICAgIGxldCBvbkdpdmVVcDogKCgpIC0+IFZvaWQpPyA9IHByb2ZpbGUgPT0gLm5zMTUwbGEgPyB7IFt3ZWFrIHNlbGZdIGluCiAgICAgICAgICAgICAgICAgICAgICAgICBzZWxmPy5xdWV1ZS5hc3luYyB7IFt3ZWFrIHNlbGZdIGluCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZ3VhcmQgbGV0IHNlbGYsIHNlbGYuZ2VuZXJhdGlvbiA9PSBnZW5lcmF0aW9uIGVsc2UgeyByZXR1cm4gfQotICAgICAgICAgICAgICAgICAgICAgICAgICAgIHNlbGYuZmFpbCgiTlMxNTBMQSDku6rooajmjIHnu63ov57mjqXlpLHotKXotoXov4cgMyDliIbpkp/vvIzlt7LlgZzmraIgQ2FyUGxheSIpCisgICAgICAgICAgICAgICAgICAgICAgICAgICAgc2VsZi5mYWlsKCJOUzE1MFhDIOS7quihqOaMgee7rei/nuaOpeWksei0pei2hei/hyAzIOWIhumSn++8jOW3suWBnOatoiBDYXJQbGF5IikKICAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICAgfSA6IG5pbAogICAgICAgICAgICAgICAgICAgICBzZWxmLm1vdG9yY3ljbGVQWEMuc3RhcnQobG9jYWxBZGRyZXNzOiBjb25maWd1cmF0aW9uLmFkZHJlc3MsIHRhcmdldEFkZHJlc3M6IGFkZHJlc3MsIHBob25lOiBwaG9uZSwKZGlmZiAtLWdpdCBhL0FwcC9TdXBwb3J0ZXJEaXJlY3Rvcnkuc3dpZnQgYi9BcHAvU3VwcG9ydGVyRGlyZWN0b3J5LnN3aWZ0CmluZGV4IDZiMTRlOTAuLjg3NjEzYjggMTAwNjQ0Ci0tLSBhL0FwcC9TdXBwb3J0ZXJEaXJlY3Rvcnkuc3dpZnQKKysrIGIvQXBwL1N1cHBvcnRlckRpcmVjdG9yeS5zd2lmdApAQCAtNTMsNyArNTMsNyBAQCBzdHJ1Y3QgU3VwcG9ydGVyRGlyZWN0b3J5OiBDb2RhYmxlIHsKICAgICAgICAgICAgIENvbnRyaWJ1dG9yKG5hbWU6ICJpZGtkbnNuc2pzIiwgY29udHJpYnV0aW9uOiAi6Ieq5a6a5LmJIENhclBsYXkg5pi+56S65Yy65Z+fIiwgY2F0ZWdvcnk6ICJjb2RlIiwgZ2l0aHViOiAiaWRrZG5zbnNqcyIpLAogICAgICAgICAgICAgQ29udHJpYnV0b3IobmFtZTogIndpbmRpbnZhZGUiLCBjb250cmlidXRpb246ICLlvKDpm6ogNTAwUlIgMjXvvI8yNiDmrL7lrp7pqozpooTorr4iLCBjYXRlZ29yeTogImNvZGUiLCBnaXRodWI6ICJ3aW5kaW52YWRlIiksCiAgICAgICAgICAgICBDb250cmlidXRvcihuYW1lOiAiYWppYW44NjI4MTM0NTEiLCBjb250cmlidXRpb246ICJBTlQgQk1TIOWuuemHj+aYvuekuuS4juaegeaguOWunui9pua1i+ivlSIsIGNhdGVnb3J5OiAiY29kZSIsIGdpdGh1YjogImFqaWFuODYyODEzNDUxIiksCi0gICAgICAgICAgICBDb250cmlidXRvcihuYW1lOiAieWluODA4NiIsIGNvbnRyaWJ1dGlvbjogIuacrOeUsCBOUzE1MExBIOmAgumFjeS4juWunui9pua1i+ivlSIsIGNhdGVnb3J5OiAiY29kZSIsIGdpdGh1YjogInlpbjgwODYiKSwKKyAgICAgICAgICAgIENvbnRyaWJ1dG9yKG5hbWU6ICJ5aW44MDg2IiwgY29udHJpYnV0aW9uOiAi5pys55SwIE5TMTUwWEMg6YCC6YWN5LiO5a6e6L2m5rWL6K+VIiwgY2F0ZWdvcnk6ICJjb2RlIiwgZ2l0aHViOiAieWluODA4NiIpLAogICAgICAgICAgICAgQ29udHJpYnV0b3IobmFtZTogImdhbi1qaWJhbWFvIiwgY29udHJpYnV0aW9uOiAi5pys55SwIE5TMTI1TEEgaU9TIOmAgumFjeS4juWunui9pua1i+ivlSIsIGNhdGVnb3J5OiAiY29kZSIsIGdpdGh1YjogImdhbi1qaWJhbWFvIiksCiAgICAgICAgICAgICBDb250cmlidXRvcihuYW1lOiAienMxMjExIiwgY29udHJpYnV0aW9uOiAi5pys55SwIE5TMTI1TEEg5Y2P6K6u6LWE5paZIiwgY2F0ZWdvcnk6ICJyZXNlYXJjaCIsIGdpdGh1YjogInpzMTIxMSIpLAogICAgICAgICAgICAgQ29udHJpYnV0b3IobmFtZTogIkRhdmlkUGlzY2VzIiwgY29udHJpYnV0aW9uOiAi55S75Lit55S75YWz6Zet5ZCO6YeN5byA5LiO5oGi5aSN5L+u5aSNIiwgY2F0ZWdvcnk6ICJjb2RlIiwgZ2l0aHViOiAiRGF2aWRQaXNjZXMiKSwKZGlmZiAtLWdpdCBhL0FwcC9UYWlsaW5nTlMxNTBMQUlkZW50aXR5LnN3aWZ0IGIvQXBwL1RhaWxpbmdOUzE1MExBSWRlbnRpdHkuc3dpZnQKaW5kZXggZmZjZmUyYy4uN2EzNmM5OCAxMDA2NDQKLS0tIGEvQXBwL1RhaWxpbmdOUzE1MExBSWRlbnRpdHkuc3dpZnQKKysrIGIvQXBwL1RhaWxpbmdOUzE1MExBSWRlbnRpdHkuc3dpZnQKQEAgLTU2LDcgKzU2LDcgQEAgZW51bSBOUzE1MExBSWRlbnRpdHkgewogICAgICAgICBpZiBsZXQgYmFja3VwIHsKICAgICAgICAgICAgIGxldCBwcmV2aW91cyA9IHRyeSBkZWNvZGUoYmFja3VwKQogICAgICAgICAgICAgZ3VhcmQgcHJldmlvdXMucGhvbmVJRCA9PSBpZGVudGl0eS5waG9uZUlELCB0cnkgcHJldmlvdXMucHVibGljS2V5KCkgPT0gaWRlbnRpdHkucHVibGljS2V5KCkgZWxzZSB7Ci0gICAgICAgICAgICAgICAgdGhyb3cgVGFpbGluZ0Vycm9yLnByb3RvY29sRmFpbHVyZSgiTlMxNTBMQSDouqvku73lrZjlgqjlhrLnqoHvvIzor7fmgaLlpI3ljp/nrb7lkI3lkI7ph43or5UiKQorICAgICAgICAgICAgICAgIHRocm93IFRhaWxpbmdFcnJvci5wcm90b2NvbEZhaWx1cmUoIk5TMTUwWEMg6Lqr5Lu95a2Y5YKo5Yay56qB77yM6K+35oGi5aSN5Y6f562+5ZCN5ZCO6YeN6K+VIikKICAgICAgICAgICAgIH0KICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgIHRyeSBzYXZlQmFja3VwKGV4aXN0aW5nKQo=' | base64 -D -o "$RUNNER_TEMP/ns150xc.patch"
+          cd upstream
+          git apply --verbose "$RUNNER_TEMP/ns150xc.patch"
+          git diff --stat
+
+      - name: 生成 Xcode 工程
+        run: |
+          set -euo pipefail
+          cd upstream
+          python3 Tools/generate_project.py
+
+      - name: 编译（关闭代码签名）
+        run: |
+          set -euo pipefail
+          cd upstream
+          xcodebuild \
+            -project TDSCarKit.xcodeproj \
+            -scheme TDSCarKit \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            build 2>&1 | tee "$RUNNER_TEMP/build.log" | tail -60
+
+      - name: 打包未签名 IPA
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/TDSCarKit.app"
+          if [ ! -d "$APP" ]; then
+            echo "找不到产物：$APP"
+            exit 1
+          fi
+          cd "$GITHUB_WORKSPACE"
+          rm -rf Payload CarWithin-NS150XC-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+
+      - name: 注入 MFi 身份资源并打包
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/mfi.ipa" "$MFI_SOURCE_IPA"
+          rm -rf "$RUNNER_TEMP/mfi" && mkdir -p "$RUNNER_TEMP/mfi"
+          unzip -qq "$RUNNER_TEMP/mfi.ipa" -d "$RUNNER_TEMP/mfi"
+          SRC_APP="$RUNNER_TEMP/mfi/Payload/TDSCarKit.app"
+          for f in certificate.p7b leaf.cer private.x963; do
+            cp "$SRC_APP/$f" Payload/TDSCarKit.app/
+          done
+          zip -qry CarWithin-NS150XC-unsigned.ipa Payload
+          unzip -l CarWithin-NS150XC-unsigned.ipa | grep -E "certificate.p7b|leaf.cer|private.x963"
+          shasum -a 256 CarWithin-NS150XC-unsigned.ipa
+          ls -lh CarWithin-NS150XC-unsigned.ipa
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarWithin-NS150XC-unsigned
+          path: CarWithin-NS150XC-unsigned.ipa
+          retention-days: 14
+
+      - name: 失败时上传编译日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ${ runner.temp }/build.log
+          if-no-files-found: ignore
+          retention-days: 7
